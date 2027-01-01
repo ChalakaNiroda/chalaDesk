@@ -1,42 +1,56 @@
-# chalaDesk — a $15, LLM-assisted trading desk for Binance Futures
+# chalaDesk
 
-A local trading desk that runs a **six-role event pipeline** on **live Binance USD-M
-futures market data**, sizes every position from a **simulated $15 wallet**, and uses a
-**free NVIDIA-hosted LLM** for the judgement calls.
+**An experimental Binance USD-M futures trading desk** with a multi-role LLM analyst
+pipeline, deterministic risk controls, a tournament of rule/pattern sleeves,
+walk-forward research, and a local read-only dashboard.
 
-It cannot trade your money. There are no Binance API keys, no order endpoints, no
-signature code. Market data and RSS news are public; fills are simulated locally.
+> **Status: research project — real money is at risk.** Live mode places real
+> market orders and exchange-side stop/take orders on Binance USD-M futures. It
+> has been tested on a small (~$13–$15) live account and the live record is
+> **net negative to date**. Backtested edges are thin and inconsistent; there is
+> no proven profit. This is **not financial advice**. Start on paper/testnet and
+> only risk what you can afford to lose.
+>
+> The committed repo contains **no API keys and no wallet/ledger data**. Keys live
+> only in `.env`; `runtime/` (ledger DB, logs, model artifacts) is gitignored.
 
+## What it does
+
+- **LLM analyst pipeline** — Scout → News → Chart → Skeptic → Prediction → Sizer → Executor.
+  The model never chooses size, leverage, or order type; Python enforces those.
+- **Tournament sleeves** — six-role LLM sleeves on 1h/30m/15m, volatility-squeeze
+  (`squeeze8h`), ATR swing trend (`swing1d`), Stockbee-style exhaustion hammer
+  (`hammer1d`), BingX-style RSI bottom hunter with a Fear & Greed filter (`rsi4h`),
+  and a 4h EMA trend (`trend4h`, currently auto-killed by its loss-streak switch).
+  `breakout4h`/`meanrev4h` are disabled.
+- **Risk controls** — max 3 positions, $6 order cap, 12% total / 4% per-position
+  actual-risk caps, 5% daily loss limit, 30% drawdown limit, per-sleeve kill
+  switch (3 losses / −$1), breakeven at +1R, profit lock at +1.5R, trailing from
+  +2R, and exchange-side protective orders on live positions.
+- **Research** — 2-year, 60-coin walk-forward studies for funding carry,
+  cross-sectional momentum, squeeze, higher-timeframe trend, BTC volatility
+  overlay, pairs, Stockbee patterns and RSI bottom hunting. Survivorship and
+  small-sample caveats are documented in [RESEARCH.md](RESEARCH.md).
+- **Model gate** — a trained TP-before-SL classifier runs in shadow; it stays
+  inactive until verified OOS accuracy exceeds 50%. See
+  [MODEL_ACCEPTANCE.md](MODEL_ACCEPTANCE.md).
+- **Local dashboard** — read-only, stdlib HTTP server; equity curve, sleeves,
+  open positions, decisions, model gate, risk limits and market watchlist.
+
+## Quick start
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt   # optional; core uses the standard library
+copy .env.example .env            # add NVIDIA_API_KEY for the LLM pipeline
+python -m chaladesk doctor        # checks network, symbols and key
+python -m chaladesk run           # paper engine
+python -m chaladesk dashboard --port 8787
 ```
-  Binance REST ──► Scout (code) ──► News (RSS+LLM) ──► Chart (LLM) ──► Skeptic (LLM)
-  (klines, book)      flags movers      why did it move?    levels      kill the weak ones
-                                                                              │
-  paper broker ◄── Executor (code) ◄── Sizer (code) ◄──────────────────────────┘
-   fills, fees      approval-free        risk %, caps
-```
 
-**Division of labour:** the model never sees your equity and never chooses size, leverage
-or order type. Python computes those from the account, and hard-coded gates can veto the
-model at every step.
-
-> **Current live setup (2026-12-31):** `pipeline.mode = "tournament"`. Active sleeves:
-> `llm6role1h`, `llm6role30m`, `llm6role15m` (six-role LLM, auto-scan),
-> `squeeze8h` (8h volatility-squeeze breakout, auto-scan 60 coins),
-> `swing1d` (1d ATR-adaptive swing trend, auto-scan 60 coins),
-> `hammer1d` (1d Stockbee-style exhaustion hammer, auto-scan 60 coins),
-> `rsi4h` (4h BingX-style RSI<25 bottom hunter, auto-scan 60 coins, Fear & Greed 15–85 filter), and
-> `trend4h` (4h EMA trend, currently auto-killed by its loss-streak switch).
-> `squeeze8h` and `swing1d` skip new entries when BTC 20-day annualized
-> volatility is above 65% (`btc_vol_block`). `breakout4h` and `meanrev4h` are
-> disabled (`enabled: false`). Tested and **not** added after walk-forward:
-> funding carry, cross-sectional momentum, pairs ratio mean-reversion and
-> Stockbee momentum burst (see [RESEARCH.md](RESEARCH.md)).
-> Global cap 3 positions (margin-limited at ~$13), $6 cap each, **12% total actual
-> risk / 4% per-position actual-risk cap**, per-sleeve kill
-> switch (3 losses / −$1), breakeven at +1R, profit lock to +0.25R at +1.5R,
-> trailing from +2R. Trained model is shadow-only until
-> its verified OOS accuracy exceeds 50% ([MODEL_ACCEPTANCE.md](MODEL_ACCEPTANCE.md)). See
-> [RESEARCH.md](RESEARCH.md) for methodology and honest performance limits.
+For live/testing modes and the full command reference, see the sections below.
+Use `3-start-desk.cmd` / `4-dashboard.cmd` for the double-click paper workflow.
 
 ---
 
@@ -49,7 +63,7 @@ model at every step.
 | 3 | **Chart** | Proposes side, stop % and target % from the snapshot | LLM |
 | 4 | **Skeptic** | Attacks the trade, rules `BUY` / `WAIT` / `SKIP` | LLM |
 | 5 | **Sizer** | Risk %, leverage, position caps, daily-loss gates | **code** |
-| 6 | **Executor** | Places the paper order, attaches a horizon and thesis | **code** |
+| 6 | **Executor** | Places the order (paper or live, depending on mode), attaches a horizon and thesis | **code** |
 
 Free-tier arithmetic is the design constraint: 3 model calls per candidate, at most
 2 candidates per scan, and a 90-minute per-symbol cooldown. In practice that is a
@@ -379,9 +393,9 @@ The desk can place real Binance USD-M orders. It is built so that **nothing happ
 accident**:
 
 * testnet and live use **different key variables**, so a testnet run can never hit live;
-* `"live": {"enabled": true}` must be set in `config.json` (it ships `false`);
+* `"live": {"enabled": true}` must be set in `config.json` (current config ships `true` for the live test account; set `false` for paper-only);
 * `live.confirm_phrase` must be typed exactly (`--confirm "..."`) before any order;
-* every order is capped by `live.max_notional_usd` (default **$20**) and `live.max_positions`;
+* every order is capped by `live.max_notional_usd` (currently **$6**) and `live.max_positions`;
 * entries place **exchange-side** `STOP_MARKET` and `TAKE_PROFIT_MARKET` orders, so a crash,
   a closed terminal or a lost connection cannot leave a naked position.
 
@@ -409,7 +423,7 @@ accident**:
 
 **Step 2 — live (real $15).** Only after testnet has produced a believable record. Use
 `BINANCE_API_KEY` / `BINANCE_API_SECRET` with **Futures enabled, withdrawals disabled**, set
-`live.max_notional_usd` to something you can lose (e.g. 15), then:
+`live.max_notional_usd` to something you can lose (e.g. 6), then:
 
 ```powershell
 python -m chaladesk trade --environment live --dry-run
@@ -460,10 +474,17 @@ that the risk layer is allowed to ignore.
 | [chaladesk/lockfile.py](chaladesk/lockfile.py) | one-engine-at-a-time OS lock |
 | `1-set-key.cmd` … `4-dashboard.cmd` | the double-click workflow described above |
 | [config.json](config.json) | pipeline, bots, risk limits, fees, LLM settings |
-| [tests/](tests) | 109 tests: parsing, vetoes, sizing, broker + time-stops, engine orchestration, NIM client against a stub server, RSS matching, full pipeline chain, live order sequencing, run lock |
+| [tests/](tests) | 181 tests: parsing, vetoes, sizing, broker + time-stops, engine orchestration, NIM client against a stub server, RSS matching, full pipeline chain, live order sequencing, run lock |
 
 Run the tests any time:
 
 ```powershell
 python -m unittest discover -s tests -t . -v
 ```
+
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE). Not financial advice; use at your own risk.
