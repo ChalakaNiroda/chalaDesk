@@ -4,11 +4,11 @@ import unittest
 import uuid
 from pathlib import Path
 
-from paperdesk.analysis import prediction_calibration, reconcile_ledger
-from paperdesk.cli import dashboard_db_path
-from paperdesk.ledger import Ledger
-from paperdesk.model_gate import TrainedGate
-from paperdesk.server import _state
+from chaladesk.analysis import prediction_calibration, reconcile_ledger
+from chaladesk.cli import dashboard_db_path
+from chaladesk.ledger import Ledger
+from chaladesk.model_gate import TrainedGate
+from chaladesk.server import _state
 
 ROOT = Path(__file__).resolve().parent.parent
 

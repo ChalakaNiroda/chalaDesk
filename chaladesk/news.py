@@ -103,7 +103,7 @@ class NewsFeed:
         req = urllib.request.Request(
             url,
             headers={
-                "User-Agent": "paperdesk/0.1 (+rss reader)",
+                "User-Agent": "chaladesk/0.1 (+rss reader)",
                 "Accept": "application/rss+xml, application/xml, text/xml",
             },
         )

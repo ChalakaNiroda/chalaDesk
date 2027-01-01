@@ -4,7 +4,7 @@ import time
 import unittest
 from pathlib import Path
 
-from paperdesk.util import SafeRotatingFileHandler
+from chaladesk.util import SafeRotatingFileHandler
 
 
 class TestSafeRotatingFileHandler(unittest.TestCase):

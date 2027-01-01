@@ -21,7 +21,7 @@ except Exception:
     pass
 
 import test_repo_strategies as S
-from paperdesk.patterns import _atr, _ema, _macd, _rsi
+from chaladesk.patterns import _atr, _ema, _macd, _rsi
 
 
 def load_flow(path):

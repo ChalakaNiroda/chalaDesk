@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "runtime"
-USER_AGENT = "paperdesk/0.1 (+local research; python-urllib)"
+USER_AGENT = "chaladesk/0.1 (+local research; python-urllib)"
 
 
 # --------------------------------------------------------------------------- time
@@ -174,14 +174,14 @@ class SafeRotatingFileHandler(logging.handlers.RotatingFileHandler):
             try:
                 import sys
 
-                sys.stderr.write(f"paperdesk: log rotation skipped (file in use: {exc}); appending instead\n")
+                sys.stderr.write(f"chaladesk: log rotation skipped (file in use: {exc}); appending instead\n")
             except Exception:
                 pass
 
 
 def setup_logging(verbose: bool = False, log_name: str = "desk", file_log: bool = True) -> logging.Logger:
     RUNTIME.mkdir(parents=True, exist_ok=True)
-    logger = logging.getLogger("paperdesk")
+    logger = logging.getLogger("chaladesk")
     if logger.handlers:
         logger.setLevel(logging.DEBUG if verbose else logging.INFO)
         return logger

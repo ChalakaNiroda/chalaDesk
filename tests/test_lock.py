@@ -4,7 +4,7 @@ import unittest
 import uuid
 from pathlib import Path
 
-from paperdesk.lockfile import DeskLock
+from chaladesk.lockfile import DeskLock
 
 ROOT = Path(__file__).resolve().parent.parent
 

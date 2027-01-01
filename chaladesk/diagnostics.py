@@ -159,7 +159,7 @@ def run_doctor(cfg: dict, *, check_llm: bool = True, probe_models: bool = False)
                 r.ok("nvidia api reachable", detail)
             else:
                 r.fail("nvidia api reachable", detail)
-                r.info("hint", "run `paperdesk doctor --probe` to test every configured model")
+                r.info("hint", "run `chaladesk doctor --probe` to test every configured model")
 
     # 5. optional read-only Binance credentials (not required for paper trading)
     bkey = os.environ.get("BINANCE_API_KEY", "").strip()

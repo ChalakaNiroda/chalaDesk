@@ -1,4 +1,4 @@
-# paperdesk — a $15, LLM-assisted paper desk for Binance Futures
+# chalaDesk — a $15, LLM-assisted trading desk for Binance Futures
 
 A local trading desk that runs a **six-role event pipeline** on **live Binance USD-M
 futures market data**, sizes every position from a **simulated $15 wallet**, and uses a
@@ -85,7 +85,7 @@ showed a 5-minute strategy holding one position for seven hours.
 One cycle by hand, to see the six roles talk:
 
 ```powershell
-python -m paperdesk hunt
+python -m chaladesk hunt
 ```
 
 The rest of this file explains what those commands actually do and how to read the output.
@@ -131,7 +131,7 @@ NVIDIA_API_KEY=nvapi-abc123...
 ## 3. Prove the wiring before trusting anything
 
 ```powershell
-python -m paperdesk doctor
+python -m chaladesk doctor
 ```
 
 Expected shape (live values will differ):
@@ -152,7 +152,7 @@ If a model reports `403` or times out, ask the desk to test the whole chain and 
 what works:
 
 ```powershell
-python -m paperdesk doctor --probe
+python -m chaladesk doctor --probe
 ```
 
 That writes `runtime/llm_models.json`; from then on only verified models are used. Note that
@@ -180,11 +180,11 @@ It is useful in exactly one situation: checking your real account before you go 
 3. Verify and inspect:
 
    ```powershell
-   python -m paperdesk account
-   python -m paperdesk account --symbol SOLUSDT
+   python -m chaladesk account
+   python -m chaladesk account --symbol SOLUSDT
    ```
 
-That prints your USDT balance, your actual taker fee in bps (the paper desk assumes 5.0),
+That prints your USDT balance, your actual taker fee in bps (chalaDesk assumes 5.0),
 and your leverage brackets. Nothing else uses the key: the trading loop stays on public
 endpoints, and the secret is never logged or written to the database.
 
@@ -200,14 +200,14 @@ desk state. `mock` means "use deterministic rules instead of the LLM" — it tes
 not intelligence.
 
 ```powershell
-python -m paperdesk once --force --llm mock
+python -m chaladesk once --force --llm mock
 ```
 
 Then the same pass with the real model:
 
 ```powershell
-python -m paperdesk once --force
-python -m paperdesk status
+python -m chaladesk once --force
+python -m chaladesk status
 ```
 
 A trade looks like this in the log:
@@ -226,18 +226,18 @@ Use two PowerShell windows (one for the engine, one for the dashboard).
 Window A — the engine, forever until Ctrl+C:
 
 ```powershell
-python -m paperdesk run
+python -m chaladesk run
 ```
 
 Window B — the dashboard, read-only:
 
 ```powershell
-python -m paperdesk dashboard
+python -m chaladesk dashboard
 # then open http://127.0.0.1:8787
 ```
 
-Or use the wrapper from anywhere in this folder: `.\paperdesk.cmd run`,
-`.\paperdesk.cmd status`, `.\paperdesk.cmd report`.
+Or use the wrapper from anywhere in this folder: `.\chaladesk.cmd run`,
+`.\chaladesk.cmd status`, `.\chaladesk.cmd report`.
 
 The engine scans for events every 5 minutes (`pipeline.scan_interval_s`: 300) and checks
 stops, targets and time-stops every 20 seconds (`loop.poll_seconds`). Most cycles print
@@ -245,13 +245,13 @@ stops, targets and time-stops every 20 seconds (`loop.poll_seconds`). Most cycle
 a failure. Ctrl+C is safe; state is committed to SQLite on every fill.
 
 Only one engine may run at a time. It takes an OS-level lock on `runtime/desk.lock`; a
-second `run` or `once` exits immediately with "another paperdesk engine is already running"
+second `run` or `once` exits immediately with "another chaladesk engine is already running"
 instead of double-managing the same stops. The dashboard is exempt and read-only.
 
 ## 6. Read the results honestly
 
 ```powershell
-python -m paperdesk report
+python -m chaladesk report
 ```
 
 | Metric | How to read it on a $15 account |
@@ -342,7 +342,7 @@ to 2 if you want the desk to simply skip trades it cannot afford rather than lev
 ## 9. Backtest the structure (not the profits)
 
 ```powershell
-python -m paperdesk backtest --days 30
+python -m chaladesk backtest --days 30
 ```
 
 This replays real candles through the **rule brain** with the same sizing, fees and
@@ -367,11 +367,11 @@ which gates are actually binding.
 | `daily_loss_limit` | desk paused for the UTC day — by design, do not "fix" it |
 | `clock drift` warning | enable Windows time sync; timestamps drive funding and daily limits |
 | dashboard shows stale data | engine not running, or both point at different folders |
-| `another paperdesk engine is already running` | an engine is alive; Ctrl+C it. If you are sure it is not, delete `runtime/desk.lock` and retry |
+| `another chaladesk engine is already running` | an engine is alive; Ctrl+C it. If you are sure it is not, delete `runtime/desk.lock` and retry |
 | console shows boxes instead of a sparkline | old code page; `chcp 65001`, or ignore — the report falls back to ASCII |
 
 Logs: `runtime/desk.log` (rotating). Database: `runtime/desk.db`. Wipe and restart:
-`python -m paperdesk reset`.
+`python -m chaladesk reset`.
 
 ## 11. Real orders: testnet first, live last
 
@@ -400,11 +400,11 @@ accident**:
    so pointing at it produces a JSON parse error, not an auth error.
 3. Preflight only — reads your account, sends nothing:
    ```powershell
-   python -m paperdesk trade --environment testnet --dry-run
+   python -m chaladesk trade --environment testnet --dry-run
    ```
 4. Arm it:
    ```powershell
-   python -m paperdesk trade --environment testnet --confirm "I ACCEPT THE RISK"
+   python -m chaladesk trade --environment testnet --confirm "I ACCEPT THE RISK"
    ```
 
 **Step 2 — live (real $15).** Only after testnet has produced a believable record. Use
@@ -412,15 +412,15 @@ accident**:
 `live.max_notional_usd` to something you can lose (e.g. 15), then:
 
 ```powershell
-python -m paperdesk trade --environment live --dry-run
-python -m paperdesk trade --environment live --confirm "I ACCEPT THE RISK"
+python -m chaladesk trade --environment live --dry-run
+python -m chaladesk trade --environment live --confirm "I ACCEPT THE RISK"
 ```
 
 **Kill switch**, at any time:
 
 ```powershell
-python -m paperdesk flatten --environment testnet --yes
-python -m paperdesk flatten --environment live --yes
+python -m chaladesk flatten --environment testnet --yes
+python -m chaladesk flatten --environment live --yes
 ```
 
 It market-closes every open position and cancels all orders on that venue.
@@ -439,25 +439,25 @@ that the risk layer is allowed to ignore.
 
 | Path | Role |
 |---|---|
-| [paperdesk/exchange.py](paperdesk/exchange.py) | Binance public REST client, symbol filters, retries, weight budget |
-| [paperdesk/indicators.py](paperdesk/indicators.py) | EMA, RSI, ATR, Donchian, z-score — pure Python |
-| [paperdesk/strategy.py](paperdesk/strategy.py) | snapshot, prompt, JSON parsing, deterministic vetoes, rule brain |
-| [paperdesk/llm.py](paperdesk/llm.py) | NVIDIA NIM client, model fallback, JSON repair, hourly budget |
-| [paperdesk/risk.py](paperdesk/risk.py) | position sizing and portfolio gates |
-| [paperdesk/broker.py](paperdesk/broker.py) | simulated fills, fees, slippage, funding, stops |
-| [paperdesk/live_broker.py](paperdesk/live_broker.py) | real/testnet execution with exchange-side stops |
-| [paperdesk/binance_trade.py](paperdesk/binance_trade.py) | signed order endpoints (market, stop, cancel) |
-| [paperdesk/binance_account.py](paperdesk/binance_account.py) | optional read-only account checks |
-| [paperdesk/live.py](paperdesk/live.py) | preflight, confirmation gate, flatten |
-| [paperdesk/ledger.py](paperdesk/ledger.py) | SQLite: decisions, trades, equity |
-| [paperdesk/pipeline.py](paperdesk/pipeline.py) | the 6-role scheduler: scout → agents → risk → executor |
-| [paperdesk/agents.py](paperdesk/agents.py) | Scout, and the News/Chart/Skeptic prompts + parsers |
-| [paperdesk/news.py](paperdesk/news.py) | free RSS fetching, parsing, keyword matching, age filter |
-| [paperdesk/engine.py](paperdesk/engine.py) | legacy multi-bot scheduler (disabled in config) |
-| [paperdesk/backtest.py](paperdesk/backtest.py) | candle replay with the rule brain |
-| [paperdesk/report.py](paperdesk/report.py) / [server.py](paperdesk/server.py) | CLI status/report, local dashboard |
-| [paperdesk/diagnostics.py](paperdesk/diagnostics.py) | `doctor` |
-| [paperdesk/lockfile.py](paperdesk/lockfile.py) | one-engine-at-a-time OS lock |
+| [chaladesk/exchange.py](chaladesk/exchange.py) | Binance public REST client, symbol filters, retries, weight budget |
+| [chaladesk/indicators.py](chaladesk/indicators.py) | EMA, RSI, ATR, Donchian, z-score — pure Python |
+| [chaladesk/strategy.py](chaladesk/strategy.py) | snapshot, prompt, JSON parsing, deterministic vetoes, rule brain |
+| [chaladesk/llm.py](chaladesk/llm.py) | NVIDIA NIM client, model fallback, JSON repair, hourly budget |
+| [chaladesk/risk.py](chaladesk/risk.py) | position sizing and portfolio gates |
+| [chaladesk/broker.py](chaladesk/broker.py) | simulated fills, fees, slippage, funding, stops |
+| [chaladesk/live_broker.py](chaladesk/live_broker.py) | real/testnet execution with exchange-side stops |
+| [chaladesk/binance_trade.py](chaladesk/binance_trade.py) | signed order endpoints (market, stop, cancel) |
+| [chaladesk/binance_account.py](chaladesk/binance_account.py) | optional read-only account checks |
+| [chaladesk/live.py](chaladesk/live.py) | preflight, confirmation gate, flatten |
+| [chaladesk/ledger.py](chaladesk/ledger.py) | SQLite: decisions, trades, equity |
+| [chaladesk/pipeline.py](chaladesk/pipeline.py) | the 6-role scheduler: scout → agents → risk → executor |
+| [chaladesk/agents.py](chaladesk/agents.py) | Scout, and the News/Chart/Skeptic prompts + parsers |
+| [chaladesk/news.py](chaladesk/news.py) | free RSS fetching, parsing, keyword matching, age filter |
+| [chaladesk/engine.py](chaladesk/engine.py) | legacy multi-bot scheduler (disabled in config) |
+| [chaladesk/backtest.py](chaladesk/backtest.py) | candle replay with the rule brain |
+| [chaladesk/report.py](chaladesk/report.py) / [server.py](chaladesk/server.py) | CLI status/report, local dashboard |
+| [chaladesk/diagnostics.py](chaladesk/diagnostics.py) | `doctor` |
+| [chaladesk/lockfile.py](chaladesk/lockfile.py) | one-engine-at-a-time OS lock |
 | `1-set-key.cmd` … `4-dashboard.cmd` | the double-click workflow described above |
 | [config.json](config.json) | pipeline, bots, risk limits, fees, LLM settings |
 | [tests/](tests) | 109 tests: parsing, vetoes, sizing, broker + time-stops, engine orchestration, NIM client against a stub server, RSS matching, full pipeline chain, live order sequencing, run lock |

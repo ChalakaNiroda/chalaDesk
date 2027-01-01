@@ -1,4 +1,4 @@
-"""Allow `python -m paperdesk ...`."""
+"""Allow `python -m chaladesk ...`."""
 
 from .cli import main
 

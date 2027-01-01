@@ -18,9 +18,9 @@ from pathlib import Path
 
 import numpy as np
 
-from paperdesk.exchange import BinanceFutures
-from paperdesk.signal_features import context_map, make_features, signal_extras
-from paperdesk.strategy import build_snapshot, rule_decision
+from chaladesk.exchange import BinanceFutures
+from chaladesk.signal_features import context_map, make_features, signal_extras
+from chaladesk.strategy import build_snapshot, rule_decision
 from scan_watchlist import top_coin_perps
 from train_signal_model import fetch_funding_history, fetch_klines_history, fit_logistic, predict, auc_score
 
@@ -44,7 +44,7 @@ def build(ex, syms, days, cache_dir):
         path = cache_dir / f"{sym}.json"
         if path.exists():
             raw = json.loads(path.read_text(encoding="utf-8"))
-            from paperdesk.exchange import Candle
+            from chaladesk.exchange import Candle
             cs = [Candle(open_ms=int(x[0]), close_ms=int(x[1]), open=float(x[2]), high=float(x[3]), low=float(x[4]), close=float(x[5]), volume=float(x[6]), quote_volume=float(x[7]), trades=int(x[8]), taker_buy_volume=float(x[9]), taker_buy_quote_volume=float(x[10])) for x in raw]
         else:
             cs = fetch_klines_history(ex, sym, "4h", days)

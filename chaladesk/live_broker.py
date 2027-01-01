@@ -18,7 +18,7 @@ from .exchange import BinanceFutures
 from .ledger import Ledger
 from .util import now_ms
 
-log = logging.getLogger("paperdesk")
+log = logging.getLogger("chaladesk")
 
 
 class LiveGuard(RuntimeError):

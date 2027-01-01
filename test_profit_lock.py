@@ -14,10 +14,10 @@ import json
 import sys
 from pathlib import Path
 
-from paperdesk.backtest import _simulate
-from paperdesk.config import load_config
-from paperdesk.exchange import BinanceFutures, SymbolSpec
-from paperdesk.strategy import build_snapshot, rule_decision, validate
+from chaladesk.backtest import _simulate
+from chaladesk.config import load_config
+from chaladesk.exchange import BinanceFutures, SymbolSpec
+from chaladesk.strategy import build_snapshot, rule_decision, validate
 import test_squeeze as sq
 import test_htf_trend as ht
 

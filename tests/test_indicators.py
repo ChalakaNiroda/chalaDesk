@@ -1,7 +1,7 @@
 import unittest
 
-from paperdesk.exchange import Candle
-from paperdesk.indicators import atr, atr_pct, donchian, ema, rsi, sma, zscore
+from chaladesk.exchange import Candle
+from chaladesk.indicators import atr, atr_pct, donchian, ema, rsi, sma, zscore
 
 
 def make_candles(closes, spread=1.0):

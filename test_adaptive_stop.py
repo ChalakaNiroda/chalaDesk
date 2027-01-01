@@ -9,9 +9,9 @@ from __future__ import annotations
 import json
 import time
 
-from paperdesk.backtest import walk_forward_symbol
-from paperdesk.config import load_config
-from paperdesk.exchange import BinanceFutures
+from chaladesk.backtest import walk_forward_symbol
+from chaladesk.config import load_config
+from chaladesk.exchange import BinanceFutures
 from scan_watchlist import top_coin_perps
 
 

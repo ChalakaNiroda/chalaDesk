@@ -23,11 +23,11 @@ from pathlib import Path
 
 import numpy as np
 
-from paperdesk.backtest import _simulate
-from paperdesk.config import load_config
-from paperdesk.exchange import BinanceFutures, Candle
-from paperdesk.strategy import build_snapshot, rule_decision
-from paperdesk.util import interval_ms, now_ms
+from chaladesk.backtest import _simulate
+from chaladesk.config import load_config
+from chaladesk.exchange import BinanceFutures, Candle
+from chaladesk.strategy import build_snapshot, rule_decision
+from chaladesk.util import interval_ms, now_ms
 from scan_watchlist import top_coin_perps
 
 FEATURES = [

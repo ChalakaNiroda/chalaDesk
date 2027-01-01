@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from .ledger import Ledger
 from .util import next_funding_boundary, now_ms
 
-log = logging.getLogger("paperdesk")
+log = logging.getLogger("chaladesk")
 
 
 @dataclass

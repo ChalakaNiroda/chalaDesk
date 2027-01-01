@@ -3,7 +3,7 @@ import unittest
 import uuid
 from pathlib import Path
 
-from paperdesk.util import find_commented_env_keys
+from chaladesk.util import find_commented_env_keys
 
 ROOT = Path(__file__).resolve().parent.parent
 

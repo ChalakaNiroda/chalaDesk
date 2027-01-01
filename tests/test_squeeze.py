@@ -1,9 +1,9 @@
 import math
 import unittest
 
-from paperdesk.exchange import Candle
-from paperdesk.squeeze import squeeze_setup
-from paperdesk.util import interval_ms
+from chaladesk.exchange import Candle
+from chaladesk.squeeze import squeeze_setup
+from chaladesk.util import interval_ms
 
 
 def _series():

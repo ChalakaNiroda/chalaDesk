@@ -5,11 +5,11 @@ import uuid
 from collections import deque
 from pathlib import Path
 
-from paperdesk.config import load_config
-from paperdesk.exchange import SymbolSpec
-from paperdesk.llm import LLMError
-from paperdesk.news import Headline, NewsBundle
-from paperdesk.pipeline import PipelineDesk
+from chaladesk.config import load_config
+from chaladesk.exchange import SymbolSpec
+from chaladesk.llm import LLMError
+from chaladesk.news import Headline, NewsBundle
+from chaladesk.pipeline import PipelineDesk
 from tests.test_indicators import make_candles
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -275,7 +275,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertEqual(desk.manage_positions(1795600000000), [])
 
     def test_against_trend_entry_is_blocked(self):
-        from paperdesk.agents import Candidate, Proposal
+        from chaladesk.agents import Candidate, Proposal
 
         desk, _, _ = self.make()
         cand = Candidate(
@@ -289,7 +289,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertEqual(why, "against_trend")
 
     def test_aligned_short_is_allowed(self):
-        from paperdesk.agents import Candidate, Proposal
+        from chaladesk.agents import Candidate, Proposal
 
         desk, _, _ = self.make()
         cand = Candidate(
@@ -302,7 +302,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertTrue(ok, why)
 
     def test_counter_move_is_blocked(self):
-        from paperdesk.agents import Candidate, Proposal
+        from chaladesk.agents import Candidate, Proposal
 
         desk, _, _ = self.make()
         cand = Candidate(
@@ -314,7 +314,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertEqual(why, "counter_move")
 
     def test_with_move_entry_is_allowed(self):
-        from paperdesk.agents import Candidate, Proposal
+        from chaladesk.agents import Candidate, Proposal
 
         desk, _, _ = self.make()
         cand = Candidate(
@@ -333,7 +333,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertEqual(llm.roles, [])  # never spent a model call on it
 
     def test_order_rejection_does_not_abort_cycle(self):
-        from paperdesk.binance_trade import TradeError
+        from chaladesk.binance_trade import TradeError
 
         desk, llm, _ = self.make()
         original = desk.broker.open_position
@@ -355,7 +355,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertIn("entry_drift", summary["skipped"])
 
     def test_correlation_filter_blocks_same_direction_stack(self):
-        from paperdesk.agents import Candidate
+        from chaladesk.agents import Candidate
         from tests.test_indicators import make_candles
 
         desk, _, _ = self.make(max_correlation=0.7)
@@ -377,8 +377,8 @@ class TestPipelineGuards(PipelineCase):
     def test_rule_trend_mode_opens_from_rule(self):
         import math
 
-        from paperdesk.exchange import Candle
-        from paperdesk.util import interval_ms
+        from chaladesk.exchange import Candle
+        from chaladesk.util import interval_ms
 
         desk, llm, _ = self.make(mode="rule_trend", rule_symbols=["SOLUSDT"], rule_interval="4h", max_correlation=2.0)
         im = interval_ms("4h")
@@ -415,8 +415,8 @@ class TestPipelineGuards(PipelineCase):
     def test_rule_trend_skips_stop_inside_noise(self):
         import math
 
-        from paperdesk.exchange import Candle
-        from paperdesk.util import interval_ms
+        from chaladesk.exchange import Candle
+        from chaladesk.util import interval_ms
 
         desk, _, _ = self.make(mode="rule_trend", rule_symbols=["SOLUSDT"], rule_interval="4h", max_correlation=2.0)
         im = interval_ms("4h")
@@ -432,8 +432,8 @@ class TestPipelineGuards(PipelineCase):
     def test_rule_trend_prediction_veto_blocks(self):
         import math
 
-        from paperdesk.exchange import Candle
-        from paperdesk.util import interval_ms
+        from chaladesk.exchange import Candle
+        from chaladesk.util import interval_ms
 
         responses = dict(GOOD, prediction={"direction": "short", "probability": 0.9, "reason": "bearish"})
         desk, llm, _ = self.make(responses, mode="rule_trend", rule_symbols=["SOLUSDT"], rule_interval="4h", max_correlation=2.0, prediction_enabled=True)
@@ -471,8 +471,8 @@ class TestPipelineGuards(PipelineCase):
     def test_tournament_one_open_per_strategy_no_llm(self):
         import math
 
-        from paperdesk.exchange import Candle
-        from paperdesk.util import interval_ms
+        from chaladesk.exchange import Candle
+        from chaladesk.util import interval_ms
 
         sleeves = [
             {"name": "trend", "style": "trend", "interval": "4h", "symbols": ["SOLUSDT"], "max_positions": 1, "risk_pct": 1.0},
@@ -498,7 +498,7 @@ class TestPipelineGuards(PipelineCase):
         self.assertTrue(all(item.get("strategy") for item in summary["opened"]))
 
     def test_tournament_flat_signal_does_not_set_cooldown(self):
-        from paperdesk.util import interval_ms
+        from chaladesk.util import interval_ms
 
         sleeves = [
             {"name": "trend", "style": "trend", "interval": "4h", "symbols": ["SOLUSDT"], "max_positions": 1},
@@ -628,7 +628,7 @@ class TestPipelineGuards(PipelineCase):
 
 class TestPredictionPayload(unittest.TestCase):
     def test_prediction_includes_history_bars_and_headlines(self):
-        from paperdesk.agents import Candidate, PredictionAgent, Proposal
+        from chaladesk.agents import Candidate, PredictionAgent, Proposal
 
         captured = {}
 

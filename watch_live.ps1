@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = "SilentlyContinue"
 while ($true) {
-    $state = & python -c "from paperdesk.lockfile import DeskLock; l=DeskLock(); print('running' if not l.acquire() else 'stopped'); l.release()" 2>$null
+    $state = & python -c "from chaladesk.lockfile import DeskLock; l=DeskLock(); print('running' if not l.acquire() else 'stopped'); l.release()" 2>$null
     if ($state -ne "running") {
         $msg = "$(Get-Date -Format s) ALERT engine not running (lock free)"
         Add-Content -Path $AlertFile -Value $msg

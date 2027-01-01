@@ -28,7 +28,7 @@ except Exception:
 
 import test_htf_trend as ht
 import test_squeeze as sq
-from paperdesk.exchange import BinanceFutures
+from chaladesk.exchange import BinanceFutures
 
 UTC = datetime.timezone.utc
 

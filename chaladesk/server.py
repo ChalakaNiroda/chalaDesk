@@ -1,6 +1,6 @@
 """Local-only dashboard: one page, no build step, no external assets.
 
-    python -m paperdesk dashboard --port 8787   ->  http://127.0.0.1:8787
+    python -m chaladesk dashboard --port 8787   ->  http://127.0.0.1:8787
 
 Binds to loopback only. It is a read-only view over the selected ledger plus
 live mark prices; it can never place, size or close anything.
@@ -26,7 +26,7 @@ from .util import RUNTIME, interval_ms, now_ms
 INDEX_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>paperdesk</title>
+<title>chalaDesk</title>
 <style>
 :root{
   --bg:#070b11;--bg-2:#0b1118;--panel:#0f1620;--panel-2:#121b26;--line:#1c2836;--line-2:#263547;
@@ -143,7 +143,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 22px 26px;color:var(--dim);font-
 </style></head><body>
 <header>
   <div class="hwrap">
-    <div class="brand"><span class="dot" id="dot"></span> PAPERDESK <span class="badge live" id="env">-</span></div>
+    <div class="brand"><span class="dot" id="dot"></span> chalaDesk <span class="badge live" id="env">-</span></div>
     <span class="badge ok" id="engine">engine</span>
     <span class="badge neutral" id="gatepill">model</span>
     <div class="spacer"></div>
@@ -1057,7 +1057,7 @@ def serve(cfg: dict, db_path=None, port: int = 8787, host: str = "127.0.0.1", en
             return llm_cache["data"]
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "paperdesk/0.2"
+        server_version = "chalaDesk/0.2"
 
         def log_message(self, fmt, *args):  # keep the console quiet
             return
@@ -1118,7 +1118,7 @@ def serve(cfg: dict, db_path=None, port: int = 8787, host: str = "127.0.0.1", en
             super().handle_error(request, client_address)
 
     httpd = DashboardServer((host, port), Handler)
-    print(f"paperdesk dashboard -> http://{host}:{port}  (Ctrl+C to stop)")
+    print(f"chalaDesk dashboard -> http://{host}:{port}  (Ctrl+C to stop)")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

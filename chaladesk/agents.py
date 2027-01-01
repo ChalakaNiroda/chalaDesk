@@ -17,7 +17,7 @@ from .llm import AuthError, LLMError
 from .news import NewsBundle
 from .strategy import build_snapshot, extract_json
 
-log = logging.getLogger("paperdesk")
+log = logging.getLogger("chaladesk")
 
 # --------------------------------------------------------------------------- data
 

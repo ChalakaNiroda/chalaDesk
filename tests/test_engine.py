@@ -4,9 +4,9 @@ import unittest
 import uuid
 from pathlib import Path
 
-from paperdesk.config import load_config
-from paperdesk.engine import Desk
-from paperdesk.exchange import SymbolSpec
+from chaladesk.config import load_config
+from chaladesk.engine import Desk
+from chaladesk.exchange import SymbolSpec
 from tests.test_indicators import make_candles
 
 

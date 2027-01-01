@@ -13,9 +13,9 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import paperdesk.llm as llm_mod
-from paperdesk.engine import Desk
-from paperdesk.llm import AuthError, LLMError, NvidiaLLM, RateLimited
+import chaladesk.llm as llm_mod
+from chaladesk.engine import Desk
+from chaladesk.llm import AuthError, LLMError, NvidiaLLM, RateLimited
 from tests.test_engine import FakeExchange, make_cfg
 
 GOOD = json.dumps(
@@ -102,7 +102,7 @@ class LLMCase(unittest.TestCase):
     def snapshot(self):
         import math
 
-        from paperdesk.strategy import build_snapshot
+        from chaladesk.strategy import build_snapshot
         from tests.test_indicators import make_candles
 
         closes = [100 * (1 + 0.0008 * i + 0.005 * math.sin(i / 2.5)) for i in range(120)]
@@ -207,7 +207,7 @@ class TestTransport(LLMCase):
 
 class TestMockLLM(unittest.TestCase):
     def test_mock_answers_every_role(self):
-        from paperdesk.llm import MockLLM
+        from chaladesk.llm import MockLLM
 
         mock = MockLLM({})
         self.assertEqual(mock.ask_json([{"role": "system", "content": "You are the NEWS desk."}])["catalyst"], "unclear")

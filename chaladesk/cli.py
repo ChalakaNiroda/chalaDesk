@@ -1,4 +1,4 @@
-"""Command line entry point: python -m paperdesk <command>."""
+"""Command line entry point: python -m chaladesk <command>."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def cmd_hunt(args) -> int:
 
     lock = DeskLock()
     if not lock.acquire():
-        print("another paperdesk engine is already running; stop it first (Ctrl+C there).", file=sys.stderr)
+        print("another chalaDesk engine is already running; stop it first (Ctrl+C there).", file=sys.stderr)
         return 1
     desk = None
     try:
@@ -87,7 +87,7 @@ def cmd_once(args) -> int:
     mode = _engine_mode(cfg, args)
     lock = DeskLock()
     if not lock.acquire():
-        print("another paperdesk engine is already running; stop it first (Ctrl+C there).", file=sys.stderr)
+        print("another chalaDesk engine is already running; stop it first (Ctrl+C there).", file=sys.stderr)
         return 1
     desk = None
     try:
@@ -133,10 +133,10 @@ def cmd_run(args) -> int:
     mode = _engine_mode(cfg, args)
     lock = DeskLock()
     if not lock.acquire():
-        print("another paperdesk engine is already running; stop it first (Ctrl+C there).", file=sys.stderr)
+        print("another chalaDesk engine is already running; stop it first (Ctrl+C there).", file=sys.stderr)
         return 1
     try:
-        print(f"paperdesk {__version__} | config {args.config or 'config.json'} | mode={mode} | Ctrl+C to stop")
+        print(f"chalaDesk {__version__} | config {args.config or 'config.json'} | mode={mode} | Ctrl+C to stop")
         if mode == "pipeline":
             from .pipeline import PipelineDesk
 
@@ -301,7 +301,7 @@ def cmd_account(args) -> int:
         for b in s["balances"]:
             print(f"   {b.get('asset')}: {b.get('balance')}")
         symbol = (args.symbol or "BTCUSDT").upper()
-        print(f" taker fee {symbol}: {acct.taker_bps(symbol):.2f} bps (paper desk assumes 5.0)")
+        print(f" taker fee {symbol}: {acct.taker_bps(symbol):.2f} bps (chalaDesk assumes 5.0)")
         brackets = acct.leverage_brackets()
         for row in brackets:
             if row.get("symbol") == symbol:
@@ -336,7 +336,7 @@ def cmd_trade(args) -> int:
         else:
             print(" add to .env:  BINANCE_API_KEY=...  and  BINANCE_API_SECRET=...")
             print(" the key needs Futures TRADING enabled (a read-only key cannot place orders); withdrawals OFF.")
-        print(" check what is loaded with:  python -m paperdesk keys")
+        print(" check what is loaded with:  python -m chaladesk keys")
         return 1
     if args.dry_run:
         print("\npreflight passed. --dry-run: no orders sent.")
@@ -352,7 +352,7 @@ def cmd_trade(args) -> int:
 
     lock = DeskLock()
     if not lock.acquire():
-        print("another paperdesk engine is already running; stop it first.", file=sys.stderr)
+        print("another chalaDesk engine is already running; stop it first.", file=sys.stderr)
         return 1
     try:
         desk = build_live_desk(cfg, environment, args.confirm, llm_mode=args.llm)
@@ -630,10 +630,10 @@ def cmd_selftest(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="paperdesk",
-        description="Multi-bot paper-trading desk for Binance USD-M futures, NVIDIA NIM brain.",
+        prog="chalaDesk",
+        description="chalaDesk: multi-bot paper-trading desk for Binance USD-M futures, NVIDIA NIM brain.",
     )
-    p.add_argument("--version", action="version", version=f"paperdesk {__version__}")
+    p.add_argument("--version", action="version", version=f"chalaDesk {__version__}")
     p.add_argument("--config", default=None, help="path to config.json (default: ./config.json)")
     sub = p.add_subparsers(dest="cmd", required=True)
 

@@ -1,6 +1,6 @@
 """Single-instance guard for the engine.
 
-Two `paperdesk run` processes sharing runtime/desk.db would each hold their own
+Two `chaladesk run` processes sharing runtime/desk.db would each hold their own
 in-memory view of open positions and could double-manage the same stop. The
 dashboard does not take this lock: it is read-only and must work while the
 engine runs.
@@ -95,7 +95,7 @@ class DeskLock:
 
     def __enter__(self) -> "DeskLock":
         if not self.acquire():
-            raise RuntimeError("another paperdesk engine is already running")
+            raise RuntimeError("another chaladesk engine is already running")
         return self
 
     def __exit__(self, *exc) -> None:

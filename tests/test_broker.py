@@ -3,8 +3,8 @@ import unittest
 import uuid
 from pathlib import Path
 
-from paperdesk.broker import PaperBroker
-from paperdesk.ledger import Ledger
+from chaladesk.broker import PaperBroker
+from chaladesk.ledger import Ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 FEES = {"taker_bps": 5.0, "maker_bps": 2.0, "slippage_bps": 1.5}

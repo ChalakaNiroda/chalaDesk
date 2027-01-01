@@ -32,7 +32,7 @@ from .squeeze import squeeze_setup
 from .strategy import build_snapshot, rule_decision, validate
 from .util import interval_ms, now_ms, setup_logging, utc_day
 
-log = logging.getLogger("paperdesk")
+log = logging.getLogger("chaladesk")
 
 PIPELINE_BOT = "pipeline"
 

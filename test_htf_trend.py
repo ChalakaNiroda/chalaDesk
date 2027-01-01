@@ -15,11 +15,11 @@ import sys
 import time
 from pathlib import Path
 
-from paperdesk.backtest import _simulate
-from paperdesk.config import load_config
-from paperdesk.exchange import BinanceFutures, Candle
-from paperdesk.exchange import SymbolSpec
-from paperdesk.util import interval_ms
+from chaladesk.backtest import _simulate
+from chaladesk.config import load_config
+from chaladesk.exchange import BinanceFutures, Candle
+from chaladesk.exchange import SymbolSpec
+from chaladesk.util import interval_ms
 from train_signal_model import fetch_klines_history
 
 try:

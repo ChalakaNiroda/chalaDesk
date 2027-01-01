@@ -1,6 +1,6 @@
 import unittest
 
-from paperdesk.fear_greed import parse_rows
+from chaladesk.fear_greed import parse_rows
 
 
 class TestFearGreed(unittest.TestCase):

@@ -1,8 +1,8 @@
 import unittest
 from urllib.parse import parse_qs, urlparse
 
-from paperdesk.binance_account import AccountError, BinanceAccount
-from paperdesk.util import ApiError
+from chaladesk.binance_account import AccountError, BinanceAccount
+from chaladesk.util import ApiError
 
 
 def fake_fetch_factory(responses):
@@ -90,7 +90,7 @@ class TestClockRecovery(unittest.TestCase):
         self.assertEqual(BinanceAccount("k", "s", clock_sync=False).recv_window, 60000)
 
     def test_recovers_from_stale_timestamp(self):
-        from paperdesk.util import now_ms
+        from chaladesk.util import now_ms
 
         calls = {"n": 0}
 

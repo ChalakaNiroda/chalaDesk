@@ -1,7 +1,7 @@
 import unittest
 
-from paperdesk.exchange import SymbolSpec
-from paperdesk.risk import RiskEngine, size_position
+from chaladesk.exchange import SymbolSpec
+from chaladesk.risk import RiskEngine, size_position
 
 SPEC = SymbolSpec(symbol="SOLUSDT", min_notional=5.0, step=0.01, tick=0.01, min_qty=0.0, max_qty=1e6)
 SOL_SPEC = SymbolSpec(symbol="XRPUSDT", min_notional=5.0, step=0.1, tick=0.0001, min_qty=0.0, max_qty=1e6)

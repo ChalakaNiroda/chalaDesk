@@ -17,7 +17,7 @@
   small-winner/full-loser asymmetry.
 - **Trained-model gate** (`model_gate`): loads `runtime/signal_model_v2.json`,
   scores every tournament signal with the same 42 features used in training
-  (shared `paperdesk/signal_features.py`). It stays **shadow-only** until the saved
+  (shared `chaladesk/signal_features.py`). It stays **shadow-only** until the saved
   artifact declares `eligible` (verified OOS accuracy > 50% and ≥300 samples) —
   see [MODEL_ACCEPTANCE.md](MODEL_ACCEPTANCE.md). When eligible it vetoes signals
   with probability < 0.40.
@@ -64,7 +64,7 @@
 - Total closed: 40 trades, exchange net **−$1.4628**, wallet ~$13.53.
 - Prediction has exactly **1 closed sample** (0.58 → loss). That is not enough to
   judge it; calibration is now recorded and can be measured with
-  `python -m paperdesk calibration --environment live`.
+  `python -m chaladesk calibration --environment live`.
 
 The earlier "+$0.28" was a small winning cluster, not evidence of an edge. With a
 ~42% win rate, a 2-loss streak in 3 trades is expected noise (probability ≈ 20% for
@@ -350,7 +350,7 @@ No single symbol/month drove it. Still a 60-current-volume universe (survivorshi
 bias), so treat it as experimental. Added as `squeeze8h`: auto-scans top 60 coins
 at 8h closes, stop 2ATR / 2R target / 12-day hold, 0.75% risk, 1.5% entry-drift
 allowance, max 1 position. Scan runs in parallel (~11s vs 224s sequential).
-Files: `test_squeeze.py`, `paperdesk/squeeze.py`, `runtime/squeeze_results.json`,
+Files: `test_squeeze.py`, `chaladesk/squeeze.py`, `runtime/squeeze_results.json`,
 `runtime/squeeze_summary.json`.
 
 ### Higher-timeframe swing trend — **1d added live as `swing1d`**
@@ -556,7 +556,7 @@ Caveats: 60 current-volume coins (survivorship), 1d/4h bars, no funding, fees
 14 bps round-trip, small samples (73–82 one-open trades). Files:
 `test_repo_strategies.py`, `test_repo_sensitivity.py`,
 `runtime/repo_strategies_results.json`, `runtime/repo_sensitivity.json`,
-`runtime/repo_strategies_summary.json`, `paperdesk/patterns.py`,
+`runtime/repo_strategies_summary.json`, `chaladesk/patterns.py`,
 `tests/test_patterns.py`.
 
 ## crypto-claude-desk review (2027-01-01)
@@ -580,7 +580,7 @@ Greed index is **< 15 (extreme panic) or > 85 (extreme greed)**. On the 4h RSI
 signals: without filter all n=281 avgR +0.020, one-open n=73 +0.253R/PF 1.64;
 with F&G 15–85 all n=175 **+0.132R**, one-open n=52 **+0.362R/PF 2.05**,
 halves +0.168/+0.556, 16/23 positive months. Current F&G is 19, so it passes.
-The filter is implemented in `paperdesk/fear_greed.py` (alternative.me, cached
+The filter is implemented in `chaladesk/fear_greed.py` (alternative.me, cached
 daily, fail-open) and `pipeline.py`; config `fg_min: 15, fg_max: 85`.
 
 No standalone F&G sleeve was added because contrarian long/short failed. A
@@ -607,7 +607,7 @@ Changed:
 VVV's 3.85% now leaves room for two more positions. Trade-off: total actual risk
 can reach ~12% (~$1.60 on $13) if three wide-stop minimum-notional positions are
 open. Daily loss limit 5%, max drawdown 30%, min equity $10 unchanged. Files:
-`paperdesk/risk.py`, `paperdesk/config.py`, `config.json`, `tests/test_risk.py`,
+`chaladesk/risk.py`, `chaladesk/config.py`, `config.json`, `tests/test_risk.py`,
 `runtime/risk_allocation_summary.json`. 181 tests pass.
 
 ## Honest limitations
@@ -631,8 +631,8 @@ open. Daily loss limit 5%, max drawdown 30%, min equity $10 unchanged. Files:
 ## Useful commands
 
 ```powershell
-python -m paperdesk calibration --environment live
-python -m paperdesk walkforward --days 200 --window 30 --step 30
-python -m paperdesk reconcile --environment live
-python -m paperdesk verify --environment live
+python -m chaladesk calibration --environment live
+python -m chaladesk walkforward --days 200 --window 30 --step 30
+python -m chaladesk reconcile --environment live
+python -m chaladesk verify --environment live
 ```

@@ -1,7 +1,7 @@
 import unittest
 
-from paperdesk.exchange import Candle
-from paperdesk.patterns import hammer_setup, rsi_bottom_setup
+from chaladesk.exchange import Candle
+from chaladesk.patterns import hammer_setup, rsi_bottom_setup
 
 
 def C(o, h, l, c, v=100.0):

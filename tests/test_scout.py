@@ -1,7 +1,7 @@
 import unittest
 
-from paperdesk.agents import Scout
-from paperdesk.exchange import BinanceFutures, SymbolSpec
+from chaladesk.agents import Scout
+from chaladesk.exchange import BinanceFutures, SymbolSpec
 from tests.test_indicators import make_candles
 
 

@@ -19,7 +19,7 @@ except Exception:
     pass
 
 import test_repo_strategies as S
-from paperdesk.patterns import _atr, _ema
+from chaladesk.patterns import _atr, _ema
 
 UTC = datetime.timezone.utc
 

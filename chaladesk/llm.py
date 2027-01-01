@@ -27,7 +27,7 @@ from .strategy import (
 )
 from .util import ApiError, RUNTIME, http_json, mask, now_ms
 
-log = logging.getLogger("paperdesk")
+log = logging.getLogger("chaladesk")
 
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 

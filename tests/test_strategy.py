@@ -1,6 +1,6 @@
 import unittest
 
-from paperdesk.strategy import (
+from chaladesk.strategy import (
     Decision,
     build_snapshot,
     extract_json,

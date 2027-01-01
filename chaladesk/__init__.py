@@ -1,4 +1,4 @@
-"""paperdesk - a multi-bot paper-trading desk for Binance USD-M futures.
+"""chalaDesk - a multi-bot paper-trading desk for Binance USD-M futures.
 
 Design rules:
   * Standard library only. No pip installs, no compiled wheels, no paid services.

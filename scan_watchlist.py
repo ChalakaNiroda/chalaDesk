@@ -12,10 +12,10 @@ import json
 import sys
 from pathlib import Path
 
-from paperdesk.agents import STABLE_BASES
-from paperdesk.backtest import _simulate, walk_forward_symbol
-from paperdesk.config import load_config
-from paperdesk.exchange import BinanceFutures
+from chaladesk.agents import STABLE_BASES
+from chaladesk.backtest import _simulate, walk_forward_symbol
+from chaladesk.config import load_config
+from chaladesk.exchange import BinanceFutures
 
 EXTRA_STABLE = {"FRAX", "USDE", "USDS", "PYUSD", "GUSD", "USDD", "USDT", "USDC"}
 

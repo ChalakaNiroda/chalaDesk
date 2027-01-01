@@ -5,10 +5,10 @@ import uuid
 from pathlib import Path
 from unittest.mock import patch
 
-from paperdesk.binance_trade import TradeError
-from paperdesk.exchange import SymbolSpec
-from paperdesk.live_broker import LiveBroker, LiveGuard
-from paperdesk.ledger import Ledger
+from chaladesk.binance_trade import TradeError
+from chaladesk.exchange import SymbolSpec
+from chaladesk.live_broker import LiveBroker, LiveGuard
+from chaladesk.ledger import Ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 FEES = {"taker_bps": 5.0, "maker_bps": 2.0, "slippage_bps": 1.5}
@@ -151,7 +151,7 @@ class TestOpen(LiveCase):
         self.assertEqual(self.ledger.open_trades(), [])
 
     def test_lost_order_response_adopts_exchange_position(self):
-        from paperdesk.binance_trade import TradeError
+        from chaladesk.binance_trade import TradeError
 
         self.trader.market_order = lambda *a, **k: (_ for _ in ()).throw(TradeError("no response: timed out"))
         self.trader._amt = 0.1  # the venue did fill it
@@ -216,7 +216,7 @@ class TestManage(LiveCase):
 
 class TestPreflight(unittest.TestCase):
     def test_missing_keys_fails(self):
-        from paperdesk.live import preflight
+        from chaladesk.live import preflight
 
         with patch.dict(
             os.environ,
@@ -227,7 +227,7 @@ class TestPreflight(unittest.TestCase):
         self.assertIn("credentials", [c.name for c in checks])
 
     def test_bad_environment_fails(self):
-        from paperdesk.live import preflight
+        from chaladesk.live import preflight
 
         ok, checks = preflight({"live": {}}, "mainnet")
         self.assertFalse(ok)
@@ -236,28 +236,28 @@ class TestPreflight(unittest.TestCase):
 
 class TestHostClassification(unittest.TestCase):
     def test_demo_host_is_not_live(self):
-        from paperdesk.binance_trade import BinanceTrader
+        from chaladesk.binance_trade import BinanceTrader
 
         # demo-fapi.binance.com ends with fapi.binance.com; must not count as live
         self.assertEqual(BinanceTrader("k", "s", base_url="https://demo-fapi.binance.com").environment, "testnet")
         self.assertEqual(BinanceTrader("k", "s", base_url="https://fapi.binance.com").environment, "live")
 
     def test_default_testnet_host_is_demo_fapi(self):
-        from paperdesk.live import _env
+        from chaladesk.live import _env
 
         self.assertEqual(_env({}, "testnet"), "https://demo-fapi.binance.com")
 
 
 class TestConfirmGate(unittest.TestCase):
     def test_wrong_phrase_refuses_before_any_network(self):
-        from paperdesk.live import LiveRefused, build_live_desk
+        from chaladesk.live import LiveRefused, build_live_desk
 
         cfg = {"live": {"confirm_phrase": "I ACCEPT THE RISK"}}
         with self.assertRaises(LiveRefused):
             build_live_desk(cfg, "testnet", "yes")
 
     def test_empty_phrase_refuses(self):
-        from paperdesk.live import LiveRefused, build_live_desk
+        from chaladesk.live import LiveRefused, build_live_desk
 
         with self.assertRaises(LiveRefused):
             build_live_desk({"live": {"confirm_phrase": ""}}, "testnet", "")

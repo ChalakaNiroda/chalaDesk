@@ -65,7 +65,7 @@ def status(ledger: Ledger, cfg: dict, marks: dict[str, float] | None = None) -> 
 
     lines = []
     lines.append("=" * 78)
-    lines.append(f" PAPER DESK  {cfg['account'].get('name','desk')}   equity {equity:.4f} USDT   ({equity/start*100-100:+.2f}% vs start)")
+    lines.append(f" chalaDesk  {cfg['account'].get('name','desk')}   equity {equity:.4f} USDT   ({equity/start*100-100:+.2f}% vs start)")
     lines.append("=" * 78)
     lines.append(f" balance {balance:.4f}   unrealized {unrealized:+.4f}   peak {peak:.4f}   drawdown {dd:.2f}%")
     lines.append(
@@ -166,7 +166,7 @@ def report(ledger: Ledger, cfg: dict) -> str:
             )
     else:
         lines.append("")
-        lines.append(" no closed trades yet -- let it run, then `paperdesk report` again.")
+        lines.append(" no closed trades yet -- let it run, then `chaladesk report` again.")
 
     today_start = int(time.time() // 86400 * 86400 * 1000)
     today = ledger.realized_pnl_between(today_start, today_start + 86_400_000)

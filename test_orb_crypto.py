@@ -22,8 +22,8 @@ import sys
 import time
 from pathlib import Path
 
-from paperdesk.exchange import BinanceFutures
-from paperdesk.util import interval_ms
+from chaladesk.exchange import BinanceFutures
+from chaladesk.util import interval_ms
 from scan_watchlist import top_coin_perps
 from train_signal_model import fetch_klines_history
 

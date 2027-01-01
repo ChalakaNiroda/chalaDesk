@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-from paperdesk.exchange import BinanceFutures
+from chaladesk.exchange import BinanceFutures
 from scan_watchlist import top_coin_perps
 from train_signal_model import fetch_funding_history, fetch_klines_history
 

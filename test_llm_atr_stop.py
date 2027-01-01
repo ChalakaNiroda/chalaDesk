@@ -16,7 +16,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from paperdesk.exchange import BinanceFutures
+from chaladesk.exchange import BinanceFutures
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
