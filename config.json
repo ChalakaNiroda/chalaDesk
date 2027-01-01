@@ -1,0 +1,167 @@
+{
+  "account": {
+    "name": "paper-15",
+    "start_balance": 15.0,
+    "currency": "USDT"
+  },
+  "loop": {
+    "poll_seconds": 20,
+    "klines_limit": 250
+  },
+  "llm": {
+    "provider": "nvidia",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "models": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "poolside/laguna-xs-2.1"
+    ],
+    "temperature": 0.2,
+    "max_tokens": 300,
+    "timeout_s": 45,
+    "probe_timeout_s": 60,
+    "model_cooldown_s": 180,
+    "max_calls_per_hour": 180,
+    "min_confidence": 0.55
+  },
+  "risk": {
+    "max_leverage": 3,
+    "max_total_risk_pct": 12.0,
+    "max_position_risk_pct": 4.0,
+    "max_positions": 3,
+    "daily_loss_limit_pct": 5.0,
+    "max_drawdown_pct": 30.0,
+    "min_equity": 10.0,
+    "max_spread_bps": 10.0,
+    "min_atr_pct": 0.25,
+    "max_atr_pct": 8.0,
+    "min_confidence": 0.55
+  },
+  "fees": {
+    "taker_bps": 5.0,
+    "maker_bps": 2.0,
+    "slippage_bps": 1.5
+  },
+  "live": {
+    "enabled": true,
+    "environment": "live",
+    "confirm_phrase": "I ACCEPT THE RISK",
+    "max_notional_usd": 6.0,
+    "max_positions": 3,
+    "leverage": 3,
+    "testnet_base": "https://demo-fapi.binance.com",
+    "live_base": "https://fapi.binance.com"
+  },
+  "pipeline": {
+    "enabled": true,
+    "mode": "tournament",
+    "rule_symbols": ["SOLUSDT", "LDOUSDT", "EGLDUSDT", "IRYSUSDT", "AEROUSDT", "ALLOUSDT", "BIGTIMEUSDT"],
+    "rule_sleeves": [
+      {"name": "llm6role1h", "style": "llm6", "interval": "1h", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 720, "max_candidates": 1},
+      {"name": "llm6role30m", "style": "llm6", "interval": "30m", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 720, "max_candidates": 1},
+      {"name": "llm6role15m", "style": "llm6", "interval": "15m", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 720, "max_candidates": 1},
+      {"name": "squeeze8h", "style": "squeeze", "interval": "8h", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 17280, "max_candidates": 1, "universe": 60, "max_entry_drift_pct": 1.5, "btc_vol_block": 65.0},
+      {"name": "swing1d", "style": "swing", "interval": "1d", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 0, "max_candidates": 1, "universe": 60, "btc_vol_block": 65.0},
+      {"name": "hammer1d", "style": "hammer", "interval": "1d", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 14400, "max_candidates": 1, "universe": 60, "max_entry_drift_pct": 1.5},
+      {"name": "rsi4h", "style": "rsi_bottom", "interval": "4h", "symbols": [], "max_positions": 1, "risk_pct": 0.75, "max_hold_min": 5760, "max_candidates": 1, "universe": 60, "max_entry_drift_pct": 1.5, "fg_min": 15.0, "fg_max": 85.0},
+      {"name": "trend4h", "style": "trend", "interval": "4h", "symbols": ["SOLUSDT", "LDOUSDT", "EGLDUSDT", "IRYSUSDT", "AEROUSDT", "ALLOUSDT", "BIGTIMEUSDT"], "max_positions": 1, "risk_pct": 1.0, "max_hold_min": 0, "min_stop_atr_ratio": 0.9},
+      {"name": "breakout4h", "style": "breakout", "interval": "4h", "symbols": ["SOLUSDT", "LDOUSDT", "EGLDUSDT", "IRYSUSDT", "AEROUSDT", "ALLOUSDT", "BIGTIMEUSDT"], "max_positions": 1, "risk_pct": 1.0, "max_hold_min": 0, "min_stop_atr_ratio": 0.9, "enabled": false},
+      {"name": "meanrev4h", "style": "meanrev", "interval": "4h", "symbols": ["SOLUSDT", "LDOUSDT", "EGLDUSDT", "IRYSUSDT", "AEROUSDT", "ALLOUSDT", "BIGTIMEUSDT"], "max_positions": 1, "risk_pct": 1.0, "max_hold_min": 0, "min_stop_atr_ratio": 0.9, "enabled": false}
+    ],
+    "rule_interval": "4h",
+    "rule_max_hold_min": 0,
+    "rule_min_stop_atr_ratio": 0.9,
+    "trailing_stop_pct": 1.0,
+    "trailing_after_r": 2.0,
+    "profit_lock_after_r": 1.5,
+    "profit_lock_to_r": 0.25,
+    "sleeve_kill_streak": 3,
+    "sleeve_kill_loss_usd": 1.0,
+    "model_gate": {
+      "enabled": true,
+      "path": "runtime/signal_model_v2.json",
+      "min_probability": 0.4,
+      "min_accuracy": 0.5,
+      "min_samples": 300
+    },
+    "entry_order_type": "market",
+    "scan_interval_s": 300,
+    "shortlist": 24,
+    "universe_top_volume": 16,
+    "max_evaluations": 32,
+    "min_quote_volume": 50000000,
+    "min_move_pct": 1.0,
+    "min_volume_z": 1.0,
+    "max_change_24h": 20.0,
+    "max_move_atr": 2.5,
+    "max_candidates": 3,
+    "max_llm_calls_per_cycle": 9,
+    "candidate_cooldown_min": 45,
+    "reentry_cooldown_min": 180,
+    "max_symbol_losses": 2,
+    "loss_block_min": 1440,
+    "max_entry_drift_pct": 0.5,
+    "max_correlation": 0.7,
+    "correlation_bars": 48,
+    "prediction_enabled": true,
+    "prediction_mode": "soft",
+    "prediction_min_probability": 0.4,
+    "prediction_edge_margin": 0.05,
+    "prediction_soft_floor": 0.35,
+    "prediction_soft_opposite": 0.6,
+    "prediction_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "prediction_debate": true,
+    "prediction_thinking": false,
+    "risk_pct": 1.0,
+    "max_leverage": 3,
+    "max_hold_min": 720,
+    "min_chart_confidence": 0.5,
+    "news_ttl_s": 300,
+    "news_max_age_min": 720,
+    "news_feeds": [
+      "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "https://cointelegraph.com/rss",
+      "https://decrypt.co/feed"
+    ]
+  },
+  "bots": [
+    {
+      "name": "trend_sol",
+      "enabled": false,
+      "style": "trend",
+      "interval": "15m",
+      "symbols": ["SOLUSDT", "BNBUSDT"],
+      "risk_pct": 0.75,
+      "max_leverage": 3,
+      "max_positions": 1,
+      "cooldown_min": 45,
+      "max_hold_min": 480,
+      "use_llm": true
+    },
+    {
+      "name": "meanrev_xrp",
+      "enabled": false,
+      "style": "meanrev",
+      "interval": "5m",
+      "symbols": ["XRPUSDT", "DOGEUSDT"],
+      "risk_pct": 0.6,
+      "max_leverage": 2,
+      "max_positions": 1,
+      "cooldown_min": 30,
+      "max_hold_min": 120,
+      "use_llm": true
+    },
+    {
+      "name": "breakout_sui",
+      "enabled": false,
+      "style": "breakout",
+      "interval": "1h",
+      "symbols": ["SUIUSDT", "ARBUSDT"],
+      "risk_pct": 0.75,
+      "max_leverage": 3,
+      "max_positions": 1,
+      "cooldown_min": 60,
+      "max_hold_min": 720,
+      "use_llm": true
+    }
+  ]
+}
